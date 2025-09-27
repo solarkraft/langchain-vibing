@@ -152,19 +152,18 @@ function App() {
           }
         }
 
-        // Generate follow-up response with tool results
-        const followUpMessages = [
-          ...chatHistory,
-          new AIMessage('', { tool_calls: toolCalls }),
-          ...toolResults.map(result => ({
-            type: 'tool' as const,
-            content: result.content,
-            tool_call_id: result.tool_call_id
-          }))
-        ];
+        // Create a simple follow-up prompt with tool results
+        const toolResultsText = toolResults.map(result => 
+          `Tool result: ${result.content}`
+        ).join('\n');
+
+        const followUpPrompt = `Based on the tool results:\n${toolResultsText}\n\nPlease provide a summary or response to the user.`;
 
         let followUpResponse = '';
-        const followUpStream = await llm.stream(followUpMessages);
+        const followUpStream = await llm.stream([
+          ...chatHistory,
+          new HumanMessage(followUpPrompt)
+        ]);
 
         for await (const chunk of followUpStream) {
           if (chunk.content) {
