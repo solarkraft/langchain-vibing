@@ -29,14 +29,14 @@ export const getTemperatureTool = new DynamicStructuredTool({
 // Tool to display browser alert
 export const showAlertTool = new DynamicStructuredTool({
   name: "show_alert",
-  description: "Display an alert message in the browser",
+  description: "Show a JavaScript alert popup dialog box in the user's browser with a custom message. This is a browser alert() function that displays a modal dialog.",
   schema: z.object({
-    message: z.string().describe("The message to display in the alert"),
+    message: z.string().describe("The text message to show in the browser alert popup dialog"),
   }),
   func: async ({ message }) => {
     // Show browser alert
     alert(message);
-    return `Alert displayed with message: "${message}"`;
+    return `Browser alert popup displayed successfully with message: "${message}"`;
   },
 });
 

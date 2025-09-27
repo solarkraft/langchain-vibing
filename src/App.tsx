@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { ChatOpenAI } from '@langchain/openai';
-import { HumanMessage, AIMessage } from '@langchain/core/messages';
+import { HumanMessage, AIMessage, SystemMessage } from '@langchain/core/messages';
 import { tools } from './tools';
 import './App.css';
 
@@ -68,12 +68,23 @@ function App() {
 
       const llmWithTools = llm.bindTools(tools);
       
-      // Convert messages to LangChain format
-      const chatHistory = messages.map(msg => 
+      // Convert messages to LangChain format with system message
+      const chatHistory = [
+        new SystemMessage(`You are a helpful assistant with access to tools. You have two tools available:
+1. get_temperature: Gets the current temperature in Berlin, Germany
+2. show_alert: Shows a JavaScript alert popup in the user's browser
+
+When a user asks you to show an alert, display a message, or create a popup, use the show_alert tool.
+When a user asks about weather or temperature in Berlin, use the get_temperature tool.
+You can use multiple tools in sequence if needed.`)
+      ];
+      
+      // Add conversation history
+      chatHistory.push(...messages.map(msg => 
         msg.type === 'human' 
           ? new HumanMessage(msg.content)
           : new AIMessage(msg.content)
-      );
+      ));
       
       chatHistory.push(new HumanMessage(input));
 
