@@ -152,6 +152,17 @@ function App() {
           }
         }
 
+        // Add the tool call message (without follow-up response)
+        const toolCallMessage: Message = {
+          id: (Date.now() + 1).toString(),
+          type: 'ai',
+          content: '', // No content, just tool calls
+          toolCalls,
+          toolResults
+        };
+
+        setMessages(prev => [...prev, toolCallMessage]);
+
         // Create a simple follow-up prompt with tool results
         const toolResultsText = toolResults.map(result => 
           `Tool result: ${result.content}`
@@ -171,16 +182,14 @@ function App() {
           }
         }
 
-        // Add final AI message with tool results
-        const finalMessage: Message = {
+        // Add separate AI message with the follow-up response
+        const followUpMessage: Message = {
           id: (Date.now() + 2).toString(),
           type: 'ai',
-          content: followUpResponse,
-          toolCalls,
-          toolResults
+          content: followUpResponse
         };
 
-        setMessages(prev => [...prev, finalMessage]);
+        setMessages(prev => [...prev, followUpMessage]);
       }
 
     } catch (error) {
